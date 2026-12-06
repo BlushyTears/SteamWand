@@ -28,6 +28,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # Catches modules made from Visual Studio's project template (hardcoded toolset/C++ standard)
+      - name: Check project files
+        shell: pwsh
+        run: ./tools/Check-Projects.ps1
+
       - name: Install ${{ matrix.toolset }} compiler
         if: matrix.component
         shell: pwsh

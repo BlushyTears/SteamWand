@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|x64">
@@ -52,7 +52,10 @@
     <ClCompile Include="Main.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="EulerAngles.h" />
     <ClInclude Include="Mat4.h" />
+    <ClInclude Include="Quat.h" />
+    <ClInclude Include="Quaternions.h" />
     <ClInclude Include="Vec3.h" />
     <ClInclude Include="Vec4.h" />
   </ItemGroup>

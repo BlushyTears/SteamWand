@@ -26,5 +26,12 @@
     <ClInclude Include="Mat4.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Quaternions.h" />
+    <ClInclude Include="Quat.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="EulerAngles.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
