@@ -104,7 +104,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR lpCmdLin
             renderer.g_VSync = !renderer.g_VSync;
         }
 
-        if (inputHandler.isKeyPressed(Button::F11) ||
+        if (inputHandler.isKeyPressed(Button::F12) ||
             (inputHandler.isKeyDown(Button::Alt) && inputHandler.isKeyPressed(Button::Enter))) {
             SetFullScreen(!g_FullScreen);
         }

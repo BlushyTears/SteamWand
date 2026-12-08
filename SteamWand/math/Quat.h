@@ -224,6 +224,7 @@ inline Quaternion Slerp(const Quaternion& a, const Quaternion& b, float t)
 	dot = std::clamp(dot, -1.0f, 1.0f);
 	float theta = std::acos(dot);
 	float sinTheta = std::sin(theta);
+
 	float weightA = std::sin((1.0f - t) * theta) / sinTheta;
 	float weightB = std::sin(t * theta) / sinTheta;
 
