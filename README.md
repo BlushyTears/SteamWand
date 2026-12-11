@@ -10,17 +10,6 @@
 
 Clone this repo and Open **SteamWand.sln** in Visual Studio 2022 (Other versions hasn't been tested yet) and right click **SteamWandDataLayout** or **SteamWandMain** and click "Set as startup project". SteamWandMain (the application, linking the SteamWandRendering engine library) should be picked by default so you should be able to skip this step if you just want it to work out of the box. `Dcs.h` includes `<windows.h>`, so define `NOMINMAX` if you use it outside this solution.
 
-## Adding a module
-
-Don't use Visual Studio's **Add > New Project** for modules. Its template hardcodes a compiler version and C++ standard that break other Visual Studio versions (VS 2019 in particular). Instead, run this from the repo root:
-
-```
-new-module audio                 :: console app with its own main(), like math and physics
-new-module networking -Library   :: static library other projects link to, like rendering
-```
-
-It creates `SteamWand\<name>\SteamWand<Name>.vcxproj` with the shared settings and adds it to `SteamWand.sln`. After that, add files with right-click > Add > New Item, and don't set the C++ language standard, toolset or output folders in project properties: those come from `SteamWand.Windows.props`. CI runs `tools\Check-Projects.ps1` before building and names any project that drifts from this setup.
-
 ## Core Philosophy of DCS (Dynamic component system)
 
 I always disliked the implicit relationship of an entity just being an ID and components being contiguous lists with each entity owning 1 share of everything. For instance, what if you wanted the same entity to own two components such as two swords: Well either you have to create a new component for that 1 particular need- or you need to expand your component struct to have additional data. Both approaches just feel clunky.
@@ -240,6 +229,19 @@ for (uint32_t i = 0; i < ints.slot_count; ++i) {
 ```
 
 `slot_count` includes holes, so it can be bigger than `size<T>()`. Raw slots aren't checked like `iter()`: fetch them again after adding to see new slots, and don't keep pointers to removed values.
+
+---
+
+## Adding a module
+
+Don't use Visual Studio's **Add > New Project** for modules. Its template hardcodes a compiler version and C++ standard that break other Visual Studio versions (VS 2019 in particular). Instead, run this from the repo root:
+
+```
+new-module audio                 :: console app with its own main(), like math and physics
+new-module networking -Library   :: static library other projects link to, like rendering
+```
+
+It creates `SteamWand\<name>\SteamWand<Name>.vcxproj` with the shared settings and adds it to `SteamWand.sln`. After that, add files with right-click > Add > New Item, and don't set the C++ language standard, toolset or output folders in project properties: those come from `SteamWand.Windows.props`. CI runs `tools\Check-Projects.ps1` before building and names any project that drifts from this setup.
 
 ---
 
