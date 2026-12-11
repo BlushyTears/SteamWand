@@ -1,8 +1,5 @@
 #pragma once
 
-#include "Vec3.h"
-#include "Mat4.h"
-
 // Personal quaternion notes (Might get mostly deleted at some point, and so might this entire lib in favour of DirectXMath.h that is more optimized for this):
 // Source: https://lisyarus.github.io/blog/posts/introduction-to-quaternions.html#section-associativity
 
@@ -89,7 +86,7 @@ inline Quaternion operator*(const Quaternion& p, const Quaternion& q)
 	return res;
 }
 
-// Rotate vector by quaternion, to give us a newly rotated vector!
+// Rotate arbitrary vector by quaternion, to give us a newly rotated vector!
 // Todo: update operator overloading in vec3 class to be better suited for these things
 inline vec3 operator*(const Quaternion& q, const vec3& v)
 {
@@ -106,8 +103,31 @@ inline vec3 operator*(const Quaternion& q, const vec3& v)
 	return res;
 }
 
+inline mat4 operator*(const Quaternion& q, const mat4& mat)
+{
+	vec3 x = { mat[0].x, mat[0].y, mat[0].z };
+	vec3 y = { mat[1].x, mat[1].y, mat[1].z };
+	vec3 z = { mat[2].x, mat[2].y, mat[2].z };
+	vec3 w = { mat[0].w, mat[1].w, mat[2].w };
+
+	vec3 newX = q * x;
+	vec3 newY = q * y;
+	vec3 newZ = q * z;
+	vec3 newW = q * w;
+
+	mat4 new_mat =
+	{
+		{newX.x, newX.y, newX.z, newW.x},
+		{newY.x, newY.y, newY.z, newW.y},
+		{newZ.x, newZ.y, newZ.z, newW.z},
+		{mat[3].x, mat[3].y, mat[3].z, mat[3].w},
+	};
+
+	return new_mat;
+}
 
 // Create a quaternion given some vec3 axis
+// maybe this should be one of few constructors
 inline Quaternion CreateQuaternion(const vec3& axis, float angle)
 {
 	vec3 unitAxis = normalize(axis);
@@ -120,6 +140,76 @@ inline Quaternion CreateQuaternion(const vec3& axis, float angle)
 	q.z = unitAxis.z * s;
 	q.w = std::cos(halfAngle);
 	return q;
+}
+
+// Reference: https://www.euclideanspace.com/maths/geometry/rotations/conversions/matrixToQuaternion/
+inline Quaternion Matrix2Quaternion(const mat4& m)
+{
+	Quaternion q;
+	float tr = m[0][0] + m[1][1] + m[2][2];
+
+	if (tr > 0.0f)
+	{
+		float S = std::sqrt(tr + 1.0f) * 2.0f; // S = 4 * qw
+		q.w = 0.25f * S;
+		q.x = (m[2][1] - m[1][2]) / S;
+		q.y = (m[0][2] - m[2][0]) / S;
+		q.z = (m[1][0] - m[0][1]) / S;
+	}
+	else if ((m[0][0] > m[1][1]) && (m[0][0] > m[2][2]))
+	{
+		float S = std::sqrt(1.0f + m[0][0] - m[1][1] - m[2][2]) * 2.0f; // S = 4 * qx
+		q.w = (m[2][1] - m[1][2]) / S;
+		q.x = 0.25f * S;
+		q.y = (m[0][1] + m[1][0]) / S;
+		q.z = (m[0][2] + m[2][0]) / S;
+	}
+	else if (m[1][1] > m[2][2])
+	{
+		float S = std::sqrt(1.0f + m[1][1] - m[0][0] - m[2][2]) * 2.0f; // S = 4 * qy
+		q.w = (m[0][2] - m[2][0]) / S;
+		q.x = (m[0][1] + m[1][0]) / S;
+		q.y = 0.25f * S;
+		q.z = (m[1][2] + m[2][1]) / S;
+	}
+	else
+	{
+		float S = std::sqrt(1.0f + m[2][2] - m[0][0] - m[1][1]) * 2.0f; // S = 4 * qz
+		q.w = (m[1][0] - m[0][1]) / S;
+		q.x = (m[0][2] + m[2][0]) / S;
+		q.y = (m[1][2] + m[2][1]) / S;
+		q.z = 0.25f * S;
+	}
+
+	return q;
+}
+
+// Returns normalized quaternion
+// Maybe this should be moved to mat4.h
+inline mat4 Quaternion2Matrix(const Quaternion& q)
+{
+	Quaternion q_norm = Normalize(q);
+
+	float xx = q_norm.x * q_norm.x;
+	float yy = q_norm.y * q_norm.y;
+	float zz = q_norm.z * q_norm.z;
+	float xy = q_norm.x * q_norm.y;
+	float xz = q_norm.x * q_norm.z;
+	float yz = q_norm.y * q_norm.z;
+	float wx = q_norm.w * q_norm.x;
+	float wy = q_norm.w * q_norm.y;
+	float wz = q_norm.w * q_norm.z;
+
+	// Row-major layout (each vec4 is one horizontal row)
+	mat4 R =
+	{
+		vec4{ 1.0f - 2.0f * (yy + zz), 2.0f * (xy - wz), 2.0f * (xz + wy), 0.0f },
+		vec4{ 2.0f * (xy + wz), 1.0f - 2.0f * (xx + zz),  2.0f * (yz - wx), 0.0f },
+		vec4{ 2.0f * (xz - wy), 2.0f * (yz + wx), 1.0f - 2.0f * (xx + yy), 0.0f },
+		vec4{ 0.0f, 0.0f, 0.0f, 1.0f }
+	};
+
+	return R;
 }
 
 // a is real number
@@ -207,15 +297,15 @@ inline Quaternion Slerp(const Quaternion& a, const Quaternion& b, float t)
 		dot = -dot;
 	}
 
-	// Normalized standard lerp if dot product is bigger than DOT_THRESHHOLD
+	// Normalized & standard lerp if dot product is bigger than DOT_THRESHHOLD
 	const float DOT_THRESHHOLD = 0.9995f;
 	if (dot > DOT_THRESHHOLD)
 	{
 		Quaternion res{
-			a.x + t * (target.x - a.x),
-			a.y + t * (target.y - a.y),
-			a.z + t * (target.z - a.z),
-			a.w + t * (target.w - a.w),
+			a.x + (target.x - a.x) * t,
+			a.y + (target.y - a.y) * t,
+			a.z + (target.z - a.z) * t,
+			a.w + (target.w - a.w) * t,
 		};
 		return Normalize(res);
 	}
